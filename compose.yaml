@@ -23,7 +23,8 @@ services:
     network_mode: "service:homeassistant-network"
     volumes:
       - ./homeassistant/config:/config
+      - ./homeassistant/configuration/configuration.yaml:/config/configuration.yaml:ro
       - /etc/localtime:/etc/localtime:ro
     environment:
-      TZ: Asia/Seoul
+      TZ: UTC/GMT
     stop_grace_period: 60s

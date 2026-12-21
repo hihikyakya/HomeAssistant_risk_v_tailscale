@@ -55,30 +55,41 @@ RUN python3.14 -m venv /opt/homeassistant
 RUN curl -LsSf https://astral.sh/uv/install.sh \
     | env UV_INSTALL_DIR=/usr/local/bin sh
 
-
-# Configure uv
-ENV UV_INDEX_STRATEGY=unsafe-best-match \
-    UV_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/
-
-# Install Home Assistant and additional dependencies
+# 1. 기존에 성공했던 Home Assistant 설치
 RUN uv pip install \
-        --python /opt/homeassistant/bin/python \
-        homeassistant==2026.10.2 \
-    && uv pip install \
-        --python /opt/homeassistant/bin/python \
-        numpy \
-    && uv pip install \
-        --python /opt/homeassistant/bin/python \
-        hassil gazetteer-matcher \
-        PyTurboJPEG \
-        mutagen \
-        pymicro-vad \
-        pyspeex-noise \
-    && uv pip install \
-        --python /opt/homeassistant/bin/python \
-        ha-ffmpeg \
+    --python /opt/homeassistant/bin/python \
+    --index-strategy unsafe-best-match \
+    --extra-index-url https://pypi.riseproject.dev/simple/ \
+    homeassistant==2026.10.2
+
+# 2. 누락된 모듈과 추가 패키지 설치 (heavy)
+RUN uv pip install \
+    --python /opt/homeassistant/bin/python \
+    --index-strategy unsafe-best-match \
+    --extra-index-url https://pypi.riseproject.dev/simple/ \
+    numpy \
     && rm -rf /tmp/uv-cache
 
+# 3. 추가 패키지 설치 (light)
+RUN uv pip install \
+    --python /opt/homeassistant/bin/python \
+    --index-strategy unsafe-best-match \
+    --extra-index-url https://pypi.riseproject.dev/simple/ \
+    hassil gazetteer-matcher \
+    PyTurboJPEG \
+    mutagen \
+    pymicro-vad \
+    pyspeex-noise \
+    && rm -rf /tmp/uv-cache
+
+
+# 4. 추가 패키지 설치2 (light2)
+RUN uv pip install \
+    --python /opt/homeassistant/bin/python \
+    --index-strategy unsafe-best-match \
+    --extra-index-url https://pypi.riseproject.dev/simple/ \
+    ha-ffmpeg \
+    && rm -rf /tmp/uv-cache
 
 ENV PATH="/opt/homeassistant/bin:${PATH}"
 
